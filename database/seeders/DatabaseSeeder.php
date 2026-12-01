@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
                 'content' => 'Laravel 11 получил упрощенную структуру каталогов и оптимизированный механизм загрузки конфигураций.',
                 'author_name' => 'Александр Шеметов',
                 'is_published' => true,
+                'published_at' => now()->subDays(2),
                 'views_count' => 42,
             ]
         );
@@ -48,6 +49,7 @@ class DatabaseSeeder extends Seeder
                 'content' => 'Подробное руководство по связям BelongsTo, HasMany, BelongsToMany, Query Scopes и полиморфным отношениям.',
                 'author_name' => 'Александр Шеметов',
                 'is_published' => true,
+                'published_at' => now()->subDay(),
                 'views_count' => 128,
             ]
         );
@@ -61,10 +63,11 @@ class DatabaseSeeder extends Seeder
                 'content' => 'Удобная навигация, читаемые шрифты и контрастные акценты делают сайт понятным для любого пользователя.',
                 'author_name' => 'Александр Шеметов',
                 'is_published' => false,
+                'published_at' => now()->addHour(),
                 'views_count' => 5,
             ]
         );
-        $article3->tags()->sync([$design->id]);
+        $article3->tags()->sync([$architecture->id]);
 
         Comment::firstOrCreate(
             [
@@ -74,6 +77,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'body' => 'Отличный обзор нововведений одиннадцатой версии!',
+                'status' => Comment::STATUS_APPROVED,
+                'moderated_at' => now()->subDay(),
             ]
         );
 
@@ -85,6 +90,20 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'body' => 'Примеры со связями и полиморфизмом очень наглядные.',
+                'status' => Comment::STATUS_APPROVED,
+                'moderated_at' => now()->subHours(12),
+            ]
+        );
+
+        Comment::firstOrCreate(
+            [
+                'commentable_type' => Article::class,
+                'commentable_id' => $article1->id,
+                'author_name' => 'Елена Кузнецова',
+            ],
+            [
+                'body' => 'Спасибо за статью! Можно ли подробнее про планировщик команд?',
+                'status' => Comment::STATUS_PENDING,
             ]
         );
 
@@ -96,6 +115,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'body' => 'В этой категории публикуются только проверенные технические материалы.',
+                'status' => Comment::STATUS_APPROVED,
+                'moderated_at' => now()->subDays(2),
             ]
         );
     }

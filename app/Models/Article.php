@@ -21,11 +21,13 @@ class Article extends Model
         'content',
         'author_name',
         'is_published',
+        'published_at',
         'views_count',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
+        'published_at' => 'datetime',
         'views_count' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -47,9 +49,31 @@ class Article extends Model
         return $this->morphMany(Comment::class, 'commentable');
     }
 
+    public function approvedComments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable')->approved();
+    }
+
+    public function isScheduled(): bool
+    {
+        return !$this->is_published && $this->published_at !== null;
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);
+    }
+
+    public function scopeDrafts(Builder $query): Builder
+    {
+        return $query->where('is_published', false);
+    }
+
+    public function scopeScheduledForPublication(Builder $query): Builder
+    {
+        return $query->where('is_published', false)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 
     public function scopePopular(Builder $query, int $minViews = 10): Builder

@@ -16,6 +16,7 @@ class ArticleResource extends JsonResource
             'content' => $this->content,
             'author_name' => $this->author_name,
             'is_published' => $this->is_published,
+            'published_at' => $this->published_at?->toIso8601String(),
             'views_count' => $this->views_count,
             'category' => new CategoryResource($this->whenLoaded('category')),
             'tags' => TagResource::collection($this->whenLoaded('tags')),
